@@ -32,7 +32,7 @@
     <header class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <span class="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full mb-2">
-          Cloud Sync Enabled
+          Cloud Sync · Save Lock &amp; 1-Yr Bonus
         </span>
         <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
           Home Jobs &amp; To-Do Tracker
@@ -178,7 +178,7 @@
       <p id="backup-feedback" class="text-xs font-medium hidden" role="status"></p>
     </section>
 
-    <!-- AUTO-RESET BANNER (Appears when a new day or Sunday arrives) -->
+    <!-- AUTO-RESET / BONUS BANNER -->
     <div id="auto-reset-banner" class="hidden bg-indigo-50 border border-indigo-200 text-indigo-800 rounded-2xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3" role="status">
       <span id="auto-reset-text"></span>
       <button id="dismiss-auto-reset-btn" type="button" class="text-indigo-600 hover:text-indigo-900 font-semibold text-xs shrink-0 cursor-pointer">
@@ -379,14 +379,17 @@
             <p class="text-xs text-slate-500 mt-1">Ready to spend</p>
           </div>
 
-          <!-- Bucket 2: Save & Match (50%) -->
+          <!-- Bucket 2: Save & Match (50% + 1-Yr 25% Bonus + Time Lock) -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-violet-200/80">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-semibold uppercase tracking-wider text-violet-700">2. Save &amp; Match</span>
-              <span class="text-[11px] font-semibold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">+50% match</span>
+              <span class="text-[11px] font-semibold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">+50% · +25% 1yr</span>
             </div>
             <p id="save-total" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">$0.00</p>
             <p id="save-breakdown" class="text-xs text-slate-500 mt-1 tabular-nums">$0.00 saved + $0.00 match</p>
+            <p id="save-lock-summary" class="text-[11px] font-medium text-violet-700 mt-1.5 tabular-nums">
+              Unlocked: $0.00 · Locked: $0.00
+            </p>
           </div>
 
           <!-- Bucket 3: Giving -->
@@ -400,10 +403,10 @@
           </div>
         </div>
 
-        <!-- Move Money / Use Bucket Money Panel -->
+        <!-- Move Money / Withdraw / Save Lock & Reallocate Panel -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex bg-slate-100 rounded-xl p-1" role="tablist" aria-label="Money action mode">
+            <div class="inline-flex flex-wrap bg-slate-100 rounded-xl p-1 gap-0.5" role="tablist" aria-label="Money action mode">
               <button
                 id="mode-move-btn"
                 type="button"
@@ -419,6 +422,14 @@
                 class="money-mode-btn text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
               >
                 Spend / Withdraw
+              </button>
+              <button
+                id="mode-reallocate-btn"
+                type="button"
+                data-money-mode="reallocate"
+                class="money-mode-btn text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+              >
+                Save Lock &amp; Reallocate
               </button>
             </div>
             <span id="grand-total" class="text-xs text-slate-500 tabular-nums">Total in buckets: $0.00</span>
@@ -508,6 +519,8 @@
               </button>
             </div>
 
+            <p id="withdraw-lock-hint" class="text-xs text-violet-700 bg-violet-50 rounded-lg px-3 py-2 hidden"></p>
+
             <div class="flex flex-col sm:flex-row gap-2.5">
               <div class="relative sm:w-40">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">$</span>
@@ -545,6 +558,94 @@
 
             <p id="withdraw-feedback" class="text-xs hidden" role="status"></p>
           </form>
+
+          <!-- Mode 3: Save Lock Setting, Deposit Tracker & Reallocate Unlocked Savings -->
+          <div id="reallocate-panel" class="space-y-4 hidden">
+            <!-- Adjustable Lock Setting -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-violet-50/70 border border-violet-200/80 rounded-xl p-3.5">
+              <div>
+                <p class="text-xs font-semibold text-violet-900">Save Bucket Lock Period</p>
+                <p class="text-[11px] text-violet-700 mt-0.5">
+                  Money must stay in Save &amp; Match for this many months before it can be used or moved. Deposits held over 1 year earn an extra <strong>+25% bonus</strong>!
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <label for="save-lock-months-input" class="text-xs font-medium text-violet-800">Lock:</label>
+                <input
+                  id="save-lock-months-input"
+                  type="number"
+                  min="0"
+                  max="60"
+                  step="1"
+                  class="w-16 rounded-lg border border-violet-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 tabular-nums text-center focus:outline-none focus:ring-2 focus:ring-violet-500"
+                />
+                <span class="text-xs text-violet-800">months</span>
+              </div>
+            </div>
+
+            <!-- Reallocate Unlocked Savings to Spend or Giving -->
+            <form id="reallocate-form" class="space-y-3" novalidate>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs font-semibold text-slate-700">Reallocate Unlocked Save Money</p>
+                <span id="reallocate-available-label" class="text-xs font-semibold text-emerald-700 tabular-nums">
+                  Unlocked &amp; ready: $0.00
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Choose bucket to move unlocked savings to">
+                <button
+                  type="button"
+                  data-reallocate-dest="spend"
+                  class="reallocate-dest-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+                >
+                  Move to Spend
+                </button>
+                <button
+                  type="button"
+                  data-reallocate-dest="giving"
+                  class="reallocate-dest-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer"
+                >
+                  Move to Giving
+                </button>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">$</span>
+                  <input
+                    id="reallocate-amount-input"
+                    type="number"
+                    min="0.01"
+                    step="0.25"
+                    placeholder="Unlocked amount to move"
+                    aria-label="Unlocked amount to reallocate"
+                    class="w-full rounded-xl border border-slate-300 pl-7 pr-16 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+                  />
+                  <button
+                    id="reallocate-all-btn"
+                    type="button"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold text-violet-700 bg-violet-50 hover:bg-violet-100 px-2.5 py-1 rounded-lg transition cursor-pointer"
+                  >
+                    All
+                  </button>
+                </div>
+                <button
+                  type="submit"
+                  class="bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer whitespace-nowrap"
+                >
+                  Reallocate
+                </button>
+              </div>
+              <p id="reallocate-feedback" class="text-xs hidden" role="status"></p>
+            </form>
+
+            <!-- Save Deposits Maturity List -->
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <p class="text-xs font-semibold text-slate-600">Save Deposits &amp; Unlock Dates</p>
+              <ul id="save-deposits-list" class="space-y-2"></ul>
+              <p id="save-deposits-empty" class="text-xs text-slate-400 text-center py-2">
+                No active deposits in Save &amp; Match yet.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -733,8 +834,10 @@
     const STORAGE_KEY = 'home_jobs_tracker_v5';
     const CLOUD_DOC_COLLECTION = 'familyTracker';
     const CLOUD_DOC_ID = 'shared';
-    const SAVE_MATCH_RATE = 0.50; // 50% match on Save & Match bucket
-    const MAX_HISTORY_ITEMS = 20;
+    const SAVE_MATCH_RATE = 0.50;       // 50% instant match on Save & Match
+    const ONE_YEAR_BONUS_RATE = 0.25;   // Extra 25% bonus if held > 1 year
+    const DEFAULT_SAVE_LOCK_MONTHS = 6; // Adjustable per account
+    const MAX_HISTORY_ITEMS = 25;
 
     let firebaseAuth = null;
     let firebaseDb = null;
@@ -743,7 +846,6 @@
     let cloudSyncState = 'local'; // 'local' | 'connecting' | 'synced' | 'error'
     let lastSyncedPayload = '';
 
-    // Initialize Firebase safely (falls back to local-only if offline)
     try {
       if (typeof firebase !== 'undefined') {
         if (!firebase.apps.length) {
@@ -758,7 +860,7 @@
     }
 
     // =========================================================
-    // 2. DATE HELPERS & DATA MODEL
+    // 2. DATE, SAVE-LOCK & 1-YEAR BONUS HELPERS
     // =========================================================
     function roundCents(amount) {
       return Math.round(amount * 100) / 100;
@@ -777,6 +879,20 @@
       return getLocalDateKey(d);
     }
 
+    function addMonths(timestamp, months) {
+      const d = new Date(timestamp);
+      d.setMonth(d.getMonth() + months);
+      return d;
+    }
+
+    function formatShortDate(timestamp) {
+      return new Date(timestamp).toLocaleDateString([], {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
     function formatShortTimestamp(date = new Date()) {
       return date.toLocaleString([], {
         month: 'short',
@@ -786,17 +902,97 @@
       });
     }
 
+    function getDepositTotal(dep) {
+      return roundCents((dep.base || 0) + (dep.match || 0) + (dep.yearBonus || 0));
+    }
+
+    function isDepositUnlocked(dep, lockMonths, now = Date.now()) {
+      if (!lockMonths || lockMonths <= 0) return true;
+      return now >= addMonths(dep.depositedAt, lockMonths).getTime();
+    }
+
+    function syncSaveTotalsFromDeposits(account) {
+      account.saveDeposits = (account.saveDeposits || []).filter((d) => getDepositTotal(d) > 0);
+      let base = 0;
+      let match = 0;
+      let yearBonus = 0;
+      for (const dep of account.saveDeposits) {
+        base = roundCents(base + (dep.base || 0));
+        match = roundCents(match + (dep.match || 0));
+        yearBonus = roundCents(yearBonus + (dep.yearBonus || 0));
+      }
+      account.buckets.saveBase = base;
+      account.buckets.saveMatch = match;
+      account.buckets.saveYearBonus = yearBonus;
+    }
+
+    function getSaveUnlockSummary(account, now = Date.now()) {
+      const lockMonths = typeof account.saveLockMonths === 'number' ? account.saveLockMonths : DEFAULT_SAVE_LOCK_MONTHS;
+      let unlocked = 0;
+      let locked = 0;
+      let nextUnlockTs = null;
+
+      for (const dep of account.saveDeposits || []) {
+        const total = getDepositTotal(dep);
+        if (total <= 0) continue;
+        if (isDepositUnlocked(dep, lockMonths, now)) {
+          unlocked = roundCents(unlocked + total);
+        } else {
+          locked = roundCents(locked + total);
+          const unlockTs = addMonths(dep.depositedAt, lockMonths).getTime();
+          if (nextUnlockTs === null || unlockTs < nextUnlockTs) {
+            nextUnlockTs = unlockTs;
+          }
+        }
+      }
+      return { unlocked, locked, nextUnlockTs, lockMonths };
+    }
+
+    function deductFromUnlockedSave(account, amount) {
+      const now = Date.now();
+      const lockMonths = typeof account.saveLockMonths === 'number' ? account.saveLockMonths : DEFAULT_SAVE_LOCK_MONTHS;
+      let remaining = roundCents(amount);
+
+      // Deduct FIFO from oldest unlocked deposits first
+      const sorted = [...(account.saveDeposits || [])].sort((a, b) => a.depositedAt - b.depositedAt);
+      for (const dep of sorted) {
+        if (remaining <= 0) break;
+        if (!isDepositUnlocked(dep, lockMonths, now)) continue;
+
+        const fromBase = Math.min(remaining, dep.base || 0);
+        dep.base = roundCents((dep.base || 0) - fromBase);
+        remaining = roundCents(remaining - fromBase);
+
+        if (remaining > 0) {
+          const fromMatch = Math.min(remaining, dep.match || 0);
+          dep.match = roundCents((dep.match || 0) - fromMatch);
+          remaining = roundCents(remaining - fromMatch);
+        }
+
+        if (remaining > 0) {
+          const fromBonus = Math.min(remaining, dep.yearBonus || 0);
+          dep.yearBonus = roundCents((dep.yearBonus || 0) - fromBonus);
+          remaining = roundCents(remaining - fromBonus);
+        }
+      }
+      syncSaveTotalsFromDeposits(account);
+    }
+
     function createStarterAccount(id, name, withSampleItems = true) {
       return {
         id: id,
         name: name,
         paycheckBalance: 0,
+        saveLockMonths: DEFAULT_SAVE_LOCK_MONTHS,
         buckets: {
           spend: 0,
           saveBase: 0,
           saveMatch: 0,
+          saveYearBonus: 0,
           giving: 0
         },
+        nextDepositId: 1,
+        saveDeposits: [],
         nextJobId: withSampleItems ? 5 : 1,
         jobs: withSampleItems
           ? [
@@ -867,22 +1063,61 @@
           : [];
 
         const b = acc.buckets || {};
-        cleanAccounts.push({
+        const saveBase = typeof b.saveBase === 'number' && b.saveBase >= 0 ? roundCents(b.saveBase) : 0;
+        const saveMatch = typeof b.saveMatch === 'number' && b.saveMatch >= 0 ? roundCents(b.saveMatch) : 0;
+        const saveYearBonus = typeof b.saveYearBonus === 'number' && b.saveYearBonus >= 0 ? roundCents(b.saveYearBonus) : 0;
+
+        let cleanDeposits = Array.isArray(acc.saveDeposits)
+          ? acc.saveDeposits
+              .filter((d) => d && typeof d.depositedAt === 'number')
+              .map((d, idx) => ({
+                id: typeof d.id === 'number' ? d.id : idx + 1,
+                base: typeof d.base === 'number' && d.base >= 0 ? roundCents(d.base) : 0,
+                match: typeof d.match === 'number' && d.match >= 0 ? roundCents(d.match) : 0,
+                yearBonus: typeof d.yearBonus === 'number' && d.yearBonus >= 0 ? roundCents(d.yearBonus) : 0,
+                yearBonusApplied: Boolean(d.yearBonusApplied),
+                depositedAt: d.depositedAt
+              }))
+              .filter((d) => getDepositTotal(d) > 0)
+          : [];
+
+        // Safe upgrade from earlier versions: preserve any existing Save & Match balance as a deposit
+        if (cleanDeposits.length === 0 && (saveBase + saveMatch + saveYearBonus) > 0) {
+          cleanDeposits = [{
+            id: 1,
+            base: saveBase,
+            match: saveMatch,
+            yearBonus: saveYearBonus,
+            yearBonusApplied: saveYearBonus > 0,
+            depositedAt: Date.now()
+          }];
+        }
+
+        const cleanAcc = {
           id: accId,
           name: acc.name.trim(),
           paycheckBalance: typeof acc.paycheckBalance === 'number' && acc.paycheckBalance >= 0 ? roundCents(acc.paycheckBalance) : 0,
+          saveLockMonths:
+            typeof acc.saveLockMonths === 'number' && acc.saveLockMonths >= 0 && acc.saveLockMonths <= 60
+              ? Math.floor(acc.saveLockMonths)
+              : DEFAULT_SAVE_LOCK_MONTHS,
           buckets: {
             spend: typeof b.spend === 'number' && b.spend >= 0 ? roundCents(b.spend) : 0,
-            saveBase: typeof b.saveBase === 'number' && b.saveBase >= 0 ? roundCents(b.saveBase) : 0,
-            saveMatch: typeof b.saveMatch === 'number' && b.saveMatch >= 0 ? roundCents(b.saveMatch) : 0,
+            saveBase: saveBase,
+            saveMatch: saveMatch,
+            saveYearBonus: saveYearBonus,
             giving: typeof b.giving === 'number' && b.giving >= 0 ? roundCents(b.giving) : 0
           },
+          nextDepositId: typeof acc.nextDepositId === 'number' ? acc.nextDepositId : cleanDeposits.length + 1,
+          saveDeposits: cleanDeposits,
           nextJobId: typeof acc.nextJobId === 'number' ? acc.nextJobId : cleanJobs.length + 1,
           jobs: cleanJobs,
           nextTodoId: typeof acc.nextTodoId === 'number' ? acc.nextTodoId : cleanTodos.length + 1,
           todos: cleanTodos,
           history: Array.isArray(acc.history) ? acc.history.slice(0, MAX_HISTORY_ITEMS) : []
-        });
+        };
+        syncSaveTotalsFromDeposits(cleanAcc);
+        cleanAccounts.push(cleanAcc);
       }
 
       if (cleanAccounts.length === 0) return null;
@@ -925,7 +1160,6 @@
 
     function pushStateToCloud() {
       if (!firebaseDb || !currentUser) return;
-      // Do not overwrite another device's selected account tab—store shared data + default activeAccountId
       const payload = JSON.stringify(state);
       lastSyncedPayload = payload;
       firebaseDb
@@ -955,9 +1189,10 @@
 
     let state = loadState();
     let activeView = 'jobs';          // 'jobs' | 'todos'
-    let moneyMode = 'move';           // 'move' | 'withdraw'
+    let moneyMode = 'move';           // 'move' | 'withdraw' | 'reallocate'
     let selectedBucket = 'spend';     // 'spend' | 'save' | 'giving'
     let withdrawBucket = 'spend';     // 'spend' | 'save' | 'giving'
+    let reallocateDest = 'spend';     // 'spend' | 'giving'
     let currentFilter = 'all';        // 'all' | 'daily' | 'weekly'
     let currentTodoFilter = 'all';    // 'all' | 'open' | 'done'
 
@@ -982,7 +1217,8 @@
       }
     }
 
-    function applyScheduledResets(syncAfter = true) {
+    function applyScheduledUpdates(syncAfter = true) {
+      const now = Date.now();
       const todayKey = getLocalDateKey();
       const weekKey = getSundayWeekKey();
       const messages = [];
@@ -1007,6 +1243,34 @@
         messages.push('Weekly jobs were automatically reset for the new Sunday week.');
       }
 
+      // Check for Save & Match deposits held > 1 year (+25% bonus)
+      let bonusCount = 0;
+      for (const acc of state.accounts) {
+        let accChanged = false;
+        for (const dep of acc.saveDeposits || []) {
+          if (dep.yearBonusApplied) continue;
+          const oneYearTs = addMonths(dep.depositedAt, 12).getTime();
+          if (now >= oneYearTs) {
+            const eligibleAmt = roundCents((dep.base || 0) + (dep.match || 0));
+            if (eligibleAmt > 0) {
+              const bonus = roundCents(eligibleAmt * ONE_YEAR_BONUS_RATE);
+              dep.yearBonus = roundCents((dep.yearBonus || 0) + bonus);
+              dep.yearBonusApplied = true;
+              addHistoryEntry(acc, 'earn', '1-Year Save Bonus (+25%)', '+' + formatMoney(bonus));
+              accChanged = true;
+              bonusCount += 1;
+            }
+          }
+        }
+        if (accChanged) {
+          syncSaveTotalsFromDeposits(acc);
+        }
+      }
+
+      if (bonusCount > 0) {
+        messages.push('1-Year Save Bonus (+25%) applied to ' + bonusCount + ' matured deposit' + (bonusCount === 1 ? '' : 's') + '!');
+      }
+
       if (messages.length > 0) {
         saveState(syncAfter);
         return messages.join(' ');
@@ -1024,7 +1288,6 @@
       cloudUnsubscribe = docRef.onSnapshot(
         (docSnap) => {
           if (!docSnap.exists) {
-            // First time syncing: upload this device's current data so nothing is lost!
             pushStateToCloud();
             return;
           }
@@ -1041,7 +1304,6 @@
             const normalized = normalizeState(parsed);
             if (!normalized) return;
 
-            // Keep this device's currently selected account if it still exists
             const prevActiveId = state.activeAccountId;
             if (normalized.accounts.some((a) => a.id === prevActiveId)) {
               normalized.activeAccountId = prevActiveId;
@@ -1051,7 +1313,7 @@
             state = normalized;
             saveLocalOnly();
 
-            const resetMsg = applyScheduledResets(true);
+            const resetMsg = applyScheduledUpdates(true);
             if (resetMsg) {
               autoResetTextEl.textContent = resetMsg;
               autoResetBannerEl.classList.remove('hidden');
@@ -1151,6 +1413,7 @@
     const spendTotalEl = document.getElementById('spend-total');
     const saveTotalEl = document.getElementById('save-total');
     const saveBreakdownEl = document.getElementById('save-breakdown');
+    const saveLockSummaryEl = document.getElementById('save-lock-summary');
     const givingTotalEl = document.getElementById('giving-total');
     const grandTotalEl = document.getElementById('grand-total');
     const moneyModeBtns = document.querySelectorAll('.money-mode-btn');
@@ -1163,11 +1426,24 @@
 
     // Withdraw elements
     const withdrawForm = document.getElementById('withdraw-form');
+    const withdrawLockHintEl = document.getElementById('withdraw-lock-hint');
     const withdrawAmountInput = document.getElementById('withdraw-amount-input');
     const withdrawAllBtn = document.getElementById('withdraw-all-btn');
     const withdrawNoteInput = document.getElementById('withdraw-note-input');
     const withdrawFeedbackEl = document.getElementById('withdraw-feedback');
     const withdrawBucketChoiceBtns = document.querySelectorAll('.withdraw-bucket-choice');
+
+    // Save Lock & Reallocate elements
+    const reallocatePanelEl = document.getElementById('reallocate-panel');
+    const saveLockMonthsInput = document.getElementById('save-lock-months-input');
+    const reallocateForm = document.getElementById('reallocate-form');
+    const reallocateAvailableLabelEl = document.getElementById('reallocate-available-label');
+    const reallocateDestBtns = document.querySelectorAll('.reallocate-dest-btn');
+    const reallocateAmountInput = document.getElementById('reallocate-amount-input');
+    const reallocateAllBtn = document.getElementById('reallocate-all-btn');
+    const reallocateFeedbackEl = document.getElementById('reallocate-feedback');
+    const saveDepositsListEl = document.getElementById('save-deposits-list');
+    const saveDepositsEmptyEl = document.getElementById('save-deposits-empty');
 
     // History elements
     const historyListEl = document.getElementById('history-list');
@@ -1214,9 +1490,9 @@
       authFeedbackEl.classList.remove('hidden');
     }
 
-    function getBucketBalance(account, bucketKey) {
+    function getBucketAvailableForWithdraw(account, bucketKey) {
       if (bucketKey === 'spend') return account.buckets.spend;
-      if (bucketKey === 'save') return roundCents(account.buckets.saveBase + account.buckets.saveMatch);
+      if (bucketKey === 'save') return getSaveUnlockSummary(account).unlocked;
       if (bucketKey === 'giving') return account.buckets.giving;
       return 0;
     }
@@ -1233,6 +1509,7 @@
         acc.buckets.spend +
         acc.buckets.saveBase +
         acc.buckets.saveMatch +
+        (acc.buckets.saveYearBonus || 0) +
         acc.buckets.giving
       );
     }
@@ -1274,15 +1551,28 @@
       withdrawFeedbackEl.classList.remove('hidden');
     }
 
+    function showReallocateFeedback(message, isError = false) {
+      reallocateFeedbackEl.textContent = message;
+      reallocateFeedbackEl.className =
+        'text-xs font-medium ' + (isError ? 'text-rose-600' : 'text-emerald-700');
+      reallocateFeedbackEl.classList.remove('hidden');
+    }
+
     function updateMatchPreview() {
+      const account = getActiveAccount();
       const amount = parseFloat(transferAmountInput.value);
       if (moneyMode === 'move' && selectedBucket === 'save' && !isNaN(amount) && amount > 0) {
         const cleanAmount = roundCents(amount);
         const matchBonus = roundCents(cleanAmount * SAVE_MATCH_RATE);
         const totalAdded = roundCents(cleanAmount + matchBonus);
+        const lockMonths = account.saveLockMonths;
+        const lockNote =
+          lockMonths > 0
+            ? ' Locked for ' + lockMonths + ' mo (unlocks ' + formatShortDate(addMonths(Date.now(), lockMonths).getTime()) + ').'
+            : ' No lock set.';
         matchPreviewEl.textContent =
           '50% Match Preview: ' + formatMoney(cleanAmount) + ' + ' + formatMoney(matchBonus) +
-          ' match = ' + formatMoney(totalAdded) + ' added to Save & Match.';
+          ' match = ' + formatMoney(totalAdded) + '.' + lockNote + ' Hold 1+ yr for an extra +25%!';
         matchPreviewEl.classList.remove('hidden');
       } else {
         matchPreviewEl.classList.add('hidden');
@@ -1309,6 +1599,7 @@
     // =========================================================
     function render(animateTarget = null) {
       const account = getActiveAccount();
+      const saveInfo = getSaveUnlockSummary(account);
 
       updateSyncBadge();
 
@@ -1390,13 +1681,21 @@
         'Daily: ' + dailyDone + '/' + dailyTotal + ' · Weekly: ' + weeklyDone + '/' + weeklyTotal +
         ' (' + completedCount + ' total completed)';
 
-      const saveCombined = roundCents(account.buckets.saveBase + account.buckets.saveMatch);
+      const saveYearBonus = account.buckets.saveYearBonus || 0;
+      const saveCombined = roundCents(account.buckets.saveBase + account.buckets.saveMatch + saveYearBonus);
       const totalInBuckets = roundCents(account.buckets.spend + saveCombined + account.buckets.giving);
 
       spendTotalEl.textContent = formatMoney(account.buckets.spend);
       saveTotalEl.textContent = formatMoney(saveCombined);
       saveBreakdownEl.textContent =
-        formatMoney(account.buckets.saveBase) + ' saved + ' + formatMoney(account.buckets.saveMatch) + ' match';
+        formatMoney(account.buckets.saveBase) + ' saved + ' + formatMoney(account.buckets.saveMatch) + ' match' +
+        (saveYearBonus > 0 ? ' + ' + formatMoney(saveYearBonus) + ' 1yr' : '');
+      saveLockSummaryEl.textContent =
+        saveInfo.locked > 0
+          ? 'Unlocked: ' + formatMoney(saveInfo.unlocked) + ' · Locked: ' + formatMoney(saveInfo.locked) +
+            ' (next: ' + formatShortDate(saveInfo.nextUnlockTs) + ')'
+          : 'Unlocked: ' + formatMoney(saveInfo.unlocked) + ' · Lock: ' + saveInfo.lockMonths + ' mo';
+
       givingTotalEl.textContent = formatMoney(account.buckets.giving);
       grandTotalEl.textContent = 'Total in buckets: ' + formatMoney(totalInBuckets);
 
@@ -1404,8 +1703,10 @@
       if (animateTarget === 'save') animateEl(saveTotalEl);
       if (animateTarget === 'giving') animateEl(givingTotalEl);
 
+      // Money mode panels
       transferForm.classList.toggle('hidden', moneyMode !== 'move');
       withdrawForm.classList.toggle('hidden', moneyMode !== 'withdraw');
+      reallocatePanelEl.classList.toggle('hidden', moneyMode !== 'reallocate');
 
       moneyModeBtns.forEach((btn) => {
         const isCurrent = btn.dataset.moneyMode === moneyMode;
@@ -1432,6 +1733,74 @@
           'withdraw-bucket-choice py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer'
         );
       });
+
+      // Withdraw Save lock hint
+      if (moneyMode === 'withdraw' && withdrawBucket === 'save') {
+        withdrawLockHintEl.textContent =
+          'Unlocked & withdrawable: ' + formatMoney(saveInfo.unlocked) +
+          (saveInfo.locked > 0
+            ? ' · Locked: ' + formatMoney(saveInfo.locked) + ' (next unlocks ' + formatShortDate(saveInfo.nextUnlockTs) + ').'
+            : ' · No locked deposits right now.');
+        withdrawLockHintEl.classList.remove('hidden');
+      } else {
+        withdrawLockHintEl.classList.add('hidden');
+      }
+
+      // Save Lock & Reallocate panel
+      saveLockMonthsInput.value = saveInfo.lockMonths;
+      reallocateAvailableLabelEl.textContent = 'Unlocked & ready: ' + formatMoney(saveInfo.unlocked);
+
+      reallocateDestBtns.forEach((btn) => {
+        styleBucketPill(
+          btn,
+          btn.dataset.reallocateDest,
+          btn.dataset.reallocateDest === reallocateDest,
+          'reallocate-dest-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer'
+        );
+      });
+
+      const deposits = [...(account.saveDeposits || [])].sort((a, b) => a.depositedAt - b.depositedAt);
+      if (deposits.length === 0) {
+        saveDepositsListEl.innerHTML = '';
+        saveDepositsEmptyEl.classList.remove('hidden');
+      } else {
+        saveDepositsEmptyEl.classList.add('hidden');
+        saveDepositsListEl.innerHTML = '';
+        const now = Date.now();
+        for (const dep of deposits) {
+          const total = getDepositTotal(dep);
+          const unlocked = isDepositUnlocked(dep, saveInfo.lockMonths, now);
+          const unlockDateStr = formatShortDate(addMonths(dep.depositedAt, saveInfo.lockMonths).getTime());
+          const oneYrDateStr = formatShortDate(addMonths(dep.depositedAt, 12).getTime());
+
+          const li = document.createElement('li');
+          li.className = 'flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80';
+
+          const left = document.createElement('div');
+          const titleP = document.createElement('p');
+          titleP.className = 'text-xs font-semibold text-slate-800 tabular-nums';
+          titleP.textContent = formatMoney(total) + ' · Saved ' + formatShortDate(dep.depositedAt);
+
+          const subP = document.createElement('p');
+          subP.className = 'text-[11px] text-slate-500';
+          subP.textContent = dep.yearBonusApplied
+            ? '1-Year +25% bonus applied!'
+            : 'Hold until ' + oneYrDateStr + ' for +25% bonus';
+
+          left.appendChild(titleP);
+          left.appendChild(subP);
+
+          const badge = document.createElement('span');
+          badge.className =
+            'text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ' +
+            (unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-violet-100 text-violet-800');
+          badge.textContent = unlocked ? 'Unlocked' : 'Locked until ' + unlockDateStr;
+
+          li.appendChild(left);
+          li.appendChild(badge);
+          saveDepositsListEl.appendChild(li);
+        }
+      }
 
       filterBtns.forEach((btn) => {
         const isActive = btn.dataset.filter === currentFilter;
@@ -1841,11 +2210,13 @@
       transferAmountInput.value = '';
       withdrawAmountInput.value = '';
       withdrawNoteInput.value = '';
+      reallocateAmountInput.value = '';
       transferFeedbackEl.classList.add('hidden');
       withdrawFeedbackEl.classList.add('hidden');
+      reallocateFeedbackEl.classList.add('hidden');
       jobNoticeEl.classList.add('hidden');
       closeAccountPanels();
-      saveLocalOnly(); // Switching which person you are viewing stays local to your device
+      saveLocalOnly();
       render(null);
     }
 
@@ -1949,8 +2320,91 @@
         moneyMode = btn.dataset.moneyMode;
         transferFeedbackEl.classList.add('hidden');
         withdrawFeedbackEl.classList.add('hidden');
+        reallocateFeedbackEl.classList.add('hidden');
         render(null);
       });
+    });
+
+    // --- Save Lock setting & Reallocate Unlocked Savings ---
+    saveLockMonthsInput.addEventListener('change', () => {
+      const account = getActiveAccount();
+      let months = parseInt(saveLockMonthsInput.value, 10);
+      if (isNaN(months) || months < 0) months = 0;
+      if (months > 60) months = 60;
+      account.saveLockMonths = months;
+      saveState(true);
+      showReallocateFeedback('Save bucket lock updated to ' + months + ' month' + (months === 1 ? '' : 's') + '.');
+      render(null);
+    });
+
+    reallocateDestBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        reallocateDest = btn.dataset.reallocateDest;
+        reallocateFeedbackEl.classList.add('hidden');
+        render(null);
+      });
+    });
+
+    reallocateAllBtn.addEventListener('click', () => {
+      const account = getActiveAccount();
+      const saveInfo = getSaveUnlockSummary(account);
+      if (saveInfo.unlocked <= 0) {
+        showReallocateFeedback(
+          saveInfo.locked > 0
+            ? 'All Save money is still locked until ' + formatShortDate(saveInfo.nextUnlockTs) + '.'
+            : 'No unlocked money in Save & Match yet.',
+          true
+        );
+        return;
+      }
+      reallocateAmountInput.value = saveInfo.unlocked.toFixed(2);
+      reallocateFeedbackEl.classList.add('hidden');
+    });
+
+    reallocateForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const account = getActiveAccount();
+      const saveInfo = getSaveUnlockSummary(account);
+      const rawAmount = parseFloat(reallocateAmountInput.value);
+
+      if (saveInfo.unlocked <= 0) {
+        showReallocateFeedback(
+          saveInfo.locked > 0
+            ? 'Your Save money is still locked until ' + formatShortDate(saveInfo.nextUnlockTs) + '.'
+            : 'There is no unlocked money in Save & Match to reallocate.',
+          true
+        );
+        return;
+      }
+      if (isNaN(rawAmount) || rawAmount <= 0) {
+        showReallocateFeedback('Enter a dollar amount greater than $0.', true);
+        reallocateAmountInput.focus();
+        return;
+      }
+
+      const amount = roundCents(rawAmount);
+      if (amount > saveInfo.unlocked) {
+        showReallocateFeedback(
+          'Only ' + formatMoney(saveInfo.unlocked) + ' is unlocked right now (' + formatMoney(saveInfo.locked) + ' is still locked).',
+          true
+        );
+        reallocateAmountInput.focus();
+        return;
+      }
+
+      deductFromUnlockedSave(account, amount);
+      const destName = getBucketDisplayName(reallocateDest);
+      if (reallocateDest === 'spend') {
+        account.buckets.spend = roundCents(account.buckets.spend + amount);
+      } else {
+        account.buckets.giving = roundCents(account.buckets.giving + amount);
+      }
+
+      addHistoryEntry(account, 'move', 'Reallocated Save & Match → ' + destName, formatMoney(amount));
+      showReallocateFeedback('Moved ' + formatMoney(amount) + ' of unlocked savings to ' + destName + '!');
+      reallocateAmountInput.value = '';
+      saveState(true);
+      render(reallocateDest);
     });
 
     // --- Paid Jobs actions ---
@@ -2029,12 +2483,22 @@
 
     withdrawAllBtn.addEventListener('click', () => {
       const account = getActiveAccount();
-      const available = getBucketBalance(account, withdrawBucket);
+      const available = getBucketAvailableForWithdraw(account, withdrawBucket);
       if (available <= 0) {
-        showWithdrawFeedback(
-          getBucketDisplayName(withdrawBucket) + ' has $0.00 available.',
-          true
-        );
+        if (withdrawBucket === 'save') {
+          const info = getSaveUnlockSummary(account);
+          showWithdrawFeedback(
+            info.locked > 0
+              ? 'Save & Match is locked until ' + formatShortDate(info.nextUnlockTs) + '.'
+              : 'Save & Match has $0.00 available.',
+            true
+          );
+        } else {
+          showWithdrawFeedback(
+            getBucketDisplayName(withdrawBucket) + ' has $0.00 available.',
+            true
+          );
+        }
         return;
       }
       withdrawAmountInput.value = available.toFixed(2);
@@ -2075,8 +2539,15 @@
       } else if (selectedBucket === 'save') {
         const matchBonus = roundCents(amount * SAVE_MATCH_RATE);
         const totalAdded = roundCents(amount + matchBonus);
-        account.buckets.saveBase = roundCents(account.buckets.saveBase + amount);
-        account.buckets.saveMatch = roundCents(account.buckets.saveMatch + matchBonus);
+        account.saveDeposits.push({
+          id: account.nextDepositId++,
+          base: amount,
+          match: matchBonus,
+          yearBonus: 0,
+          yearBonusApplied: false,
+          depositedAt: Date.now()
+        });
+        syncSaveTotalsFromDeposits(account);
         showTransferFeedback(
           'Moved ' + formatMoney(amount) + ' to Save & Match (+' + formatMoney(matchBonus) + ' match bonus!).'
         );
@@ -2100,13 +2571,23 @@
     withdrawForm.addEventListener('submit', (event) => {
       event.preventDefault();
       const account = getActiveAccount();
-      const available = getBucketBalance(account, withdrawBucket);
+      const available = getBucketAvailableForWithdraw(account, withdrawBucket);
       const bucketName = getBucketDisplayName(withdrawBucket);
       const rawAmount = parseFloat(withdrawAmountInput.value);
       const note = withdrawNoteInput.value.trim();
 
       if (available <= 0) {
-        showWithdrawFeedback(bucketName + ' is $0.00. Move money into it first.', true);
+        if (withdrawBucket === 'save') {
+          const info = getSaveUnlockSummary(account);
+          showWithdrawFeedback(
+            info.locked > 0
+              ? 'Save & Match funds are locked until ' + formatShortDate(info.nextUnlockTs) + '.'
+              : 'Save & Match is $0.00. Move money into it first.',
+            true
+          );
+        } else {
+          showWithdrawFeedback(bucketName + ' is $0.00. Move money into it first.', true);
+        }
         return;
       }
       if (isNaN(rawAmount) || rawAmount <= 0) {
@@ -2117,10 +2598,18 @@
 
       const amount = roundCents(rawAmount);
       if (amount > available) {
-        showWithdrawFeedback(
-          bucketName + ' only has ' + formatMoney(available) + ' available.',
-          true
-        );
+        if (withdrawBucket === 'save') {
+          const info = getSaveUnlockSummary(account);
+          showWithdrawFeedback(
+            'Only ' + formatMoney(info.unlocked) + ' is unlocked in Save & Match (' + formatMoney(info.locked) + ' is still locked).',
+            true
+          );
+        } else {
+          showWithdrawFeedback(
+            bucketName + ' only has ' + formatMoney(available) + ' available.',
+            true
+          );
+        }
         withdrawAmountInput.focus();
         return;
       }
@@ -2128,10 +2617,7 @@
       if (withdrawBucket === 'spend') {
         account.buckets.spend = roundCents(account.buckets.spend - amount);
       } else if (withdrawBucket === 'save') {
-        const fromBase = Math.min(amount, account.buckets.saveBase);
-        const fromMatch = roundCents(amount - fromBase);
-        account.buckets.saveBase = roundCents(account.buckets.saveBase - fromBase);
-        account.buckets.saveMatch = roundCents(account.buckets.saveMatch - fromMatch);
+        deductFromUnlockedSave(account, amount);
       } else if (withdrawBucket === 'giving') {
         account.buckets.giving = roundCents(account.buckets.giving - amount);
       }
@@ -2231,13 +2717,16 @@
         job.done = false;
       }
       account.paycheckBalance = 0;
-      account.buckets = { spend: 0, saveBase: 0, saveMatch: 0, giving: 0 };
+      account.buckets = { spend: 0, saveBase: 0, saveMatch: 0, saveYearBonus: 0, giving: 0 };
+      account.saveDeposits = [];
       account.history = [];
       transferAmountInput.value = '';
       withdrawAmountInput.value = '';
       withdrawNoteInput.value = '';
+      reallocateAmountInput.value = '';
       transferFeedbackEl.classList.add('hidden');
       withdrawFeedbackEl.classList.add('hidden');
+      reallocateFeedbackEl.classList.add('hidden');
       jobNoticeEl.classList.add('hidden');
       saveState(true);
       render('paycheck');
@@ -2304,7 +2793,7 @@
     // =========================================================
     // 7. STARTUP
     // =========================================================
-    const resetMsg = applyScheduledResets(false);
+    const resetMsg = applyScheduledUpdates(false);
     if (resetMsg) {
       autoResetTextEl.textContent = resetMsg;
       autoResetBannerEl.classList.remove('hidden');
