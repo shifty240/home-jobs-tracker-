@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Home Jobs &amp; To-Do Tracker</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -29,16 +32,16 @@
     <header class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <span class="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full mb-2">
-          Step 6: Export &amp; Import Backup
+          Cloud Sync Enabled
         </span>
         <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
           Home Jobs &amp; To-Do Tracker
         </h1>
         <p class="text-sm text-slate-500 mt-0.5">
-          Daily jobs reset each morning · Weekly jobs reset every Sunday · Saves automatically.
+          Daily jobs reset each morning · Weekly jobs reset every Sunday · Syncs live across devices.
         </p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span id="save-status-badge" class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full whitespace-nowrap">
           Saved in browser
         </span>
@@ -52,12 +55,71 @@
       </div>
     </header>
 
+    <!-- CLOUD SYNC SIGN-IN / STATUS BAR -->
+    <section id="cloud-sync-card" aria-label="Family Cloud Sync" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-indigo-200/80 space-y-3">
+      <!-- Logged-out view -->
+      <div id="auth-signed-out-view" class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-800">Family Cloud Sync</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Sign in once on each device (Pixel, Samsung, Computer) to auto-sync in real time.
+            </p>
+          </div>
+        </div>
+        <form id="cloud-login-form" class="flex flex-col sm:flex-row gap-2" novalidate>
+          <input
+            id="login-email-input"
+            type="email"
+            autocomplete="email"
+            placeholder="Family email"
+            aria-label="Family login email"
+            class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+          <input
+            id="login-password-input"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Password"
+            aria-label="Family login password"
+            class="sm:w-44 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+          <button
+            id="cloud-login-btn"
+            type="submit"
+            class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
+          >
+            Sign In to Sync
+          </button>
+        </form>
+        <p id="auth-feedback" class="text-xs font-medium hidden" role="status"></p>
+      </div>
+
+      <!-- Logged-in view -->
+      <div id="auth-signed-in-view" class="hidden flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+          <p class="text-xs sm:text-sm text-slate-700 truncate">
+            <span class="font-semibold text-emerald-700">Live Cloud Sync ON</span>
+            <span id="signed-in-email" class="text-slate-500 ml-1"></span>
+          </p>
+        </div>
+        <button
+          id="cloud-logout-btn"
+          type="button"
+          class="text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0"
+        >
+          Sign Out
+        </button>
+      </div>
+    </section>
+
     <!-- EXPORT / IMPORT BACKUP PANEL (Collapsible) -->
     <section id="backup-panel" aria-label="Export and Import Backup" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-semibold text-slate-800">Backup &amp; Move Between Devices</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Save all accounts, jobs, to-dos, bucket balances, and activity history.</p>
+          <h2 class="text-sm font-semibold text-slate-800">Backup &amp; Restore</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Save or restore all accounts, jobs, to-dos, bucket balances, and activity history.</p>
         </div>
         <button
           id="close-backup-btn"
@@ -68,7 +130,6 @@
         </button>
       </div>
 
-      <!-- Export buttons -->
       <div class="flex flex-wrap gap-2">
         <button
           id="export-file-btn"
@@ -93,7 +154,6 @@
         </label>
       </div>
 
-      <!-- Paste Backup Text Option (Great for phones/tablets) -->
       <div class="pt-3 border-t border-slate-100 space-y-2">
         <label for="import-text-input" class="block text-xs font-medium text-slate-600">
           Or paste copied backup text to restore:
@@ -658,11 +718,51 @@
 
   <script>
     // =========================================================
-    // 1. CONSTANTS & DATE HELPERS (For Daily & Sunday Resets)
+    // 1. FIREBASE CONFIG & CONSTANTS
     // =========================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCNBjgW0vyHS_M7xT8buXFHvclSJCuCh40",
+      authDomain: "home-job-tracker.firebaseapp.com",
+      projectId: "home-job-tracker",
+      storageBucket: "home-job-tracker.firebasestorage.app",
+      messagingSenderId: "584516065366",
+      appId: "1:584516065366:web:a54bc841fdbbf91f39c3f7",
+      measurementId: "G-X25YN2STMZ"
+    };
+
     const STORAGE_KEY = 'home_jobs_tracker_v5';
+    const CLOUD_DOC_COLLECTION = 'familyTracker';
+    const CLOUD_DOC_ID = 'shared';
     const SAVE_MATCH_RATE = 0.50; // 50% match on Save & Match bucket
     const MAX_HISTORY_ITEMS = 20;
+
+    let firebaseAuth = null;
+    let firebaseDb = null;
+    let cloudUnsubscribe = null;
+    let currentUser = null;
+    let cloudSyncState = 'local'; // 'local' | 'connecting' | 'synced' | 'error'
+    let lastSyncedPayload = '';
+
+    // Initialize Firebase safely (falls back to local-only if offline)
+    try {
+      if (typeof firebase !== 'undefined') {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        firebaseAuth = firebase.auth();
+        firebaseDb = firebase.firestore();
+      }
+    } catch (err) {
+      firebaseAuth = null;
+      firebaseDb = null;
+    }
+
+    // =========================================================
+    // 2. DATE HELPERS & DATA MODEL
+    // =========================================================
+    function roundCents(amount) {
+      return Math.round(amount * 100) / 100;
+    }
 
     function getLocalDateKey(date = new Date()) {
       const y = date.getFullYear();
@@ -731,7 +831,6 @@
       };
     }
 
-    // Validate and normalize imported or loaded state data
     function normalizeState(parsed) {
       if (!parsed || !Array.isArray(parsed.accounts) || parsed.accounts.length === 0) {
         return null;
@@ -799,13 +898,9 @@
     }
 
     // =========================================================
-    // 2. LOAD, SAVE & AUTO-RESET (localStorage)
+    // 3. LOCAL STORAGE & CLOUD SYNC ENGINE
     // =========================================================
     let storageAvailable = true;
-
-    function roundCents(amount) {
-      return Math.round(amount * 100) / 100;
-    }
 
     function loadState() {
       try {
@@ -819,12 +914,42 @@
       }
     }
 
-    function saveState() {
+    function saveLocalOnly() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         storageAvailable = true;
       } catch (err) {
         storageAvailable = false;
+      }
+    }
+
+    function pushStateToCloud() {
+      if (!firebaseDb || !currentUser) return;
+      // Do not overwrite another device's selected account tab—store shared data + default activeAccountId
+      const payload = JSON.stringify(state);
+      lastSyncedPayload = payload;
+      firebaseDb
+        .collection(CLOUD_DOC_COLLECTION)
+        .doc(CLOUD_DOC_ID)
+        .set({
+          stateJson: payload,
+          updatedAt: Date.now(),
+          updatedBy: currentUser.email || 'family'
+        })
+        .then(() => {
+          cloudSyncState = 'synced';
+          updateSyncBadge();
+        })
+        .catch(() => {
+          cloudSyncState = 'error';
+          updateSyncBadge();
+        });
+    }
+
+    function saveState(syncToCloud = true) {
+      saveLocalOnly();
+      if (syncToCloud && currentUser && firebaseDb) {
+        pushStateToCloud();
       }
     }
 
@@ -857,7 +982,7 @@
       }
     }
 
-    function applyScheduledResets() {
+    function applyScheduledResets(syncAfter = true) {
       const todayKey = getLocalDateKey();
       const weekKey = getSundayWeekKey();
       const messages = [];
@@ -883,16 +1008,88 @@
       }
 
       if (messages.length > 0) {
-        saveState();
+        saveState(syncAfter);
         return messages.join(' ');
       }
       return null;
     }
 
+    function startCloudListener() {
+      if (!firebaseDb || !currentUser) return;
+      stopCloudListener();
+      cloudSyncState = 'connecting';
+      updateSyncBadge();
+
+      const docRef = firebaseDb.collection(CLOUD_DOC_COLLECTION).doc(CLOUD_DOC_ID);
+      cloudUnsubscribe = docRef.onSnapshot(
+        (docSnap) => {
+          if (!docSnap.exists) {
+            // First time syncing: upload this device's current data so nothing is lost!
+            pushStateToCloud();
+            return;
+          }
+          const data = docSnap.data();
+          if (!data || typeof data.stateJson !== 'string') return;
+
+          cloudSyncState = 'synced';
+          updateSyncBadge();
+
+          if (data.stateJson === lastSyncedPayload) return;
+
+          try {
+            const parsed = JSON.parse(data.stateJson);
+            const normalized = normalizeState(parsed);
+            if (!normalized) return;
+
+            // Keep this device's currently selected account if it still exists
+            const prevActiveId = state.activeAccountId;
+            if (normalized.accounts.some((a) => a.id === prevActiveId)) {
+              normalized.activeAccountId = prevActiveId;
+            }
+
+            lastSyncedPayload = data.stateJson;
+            state = normalized;
+            saveLocalOnly();
+
+            const resetMsg = applyScheduledResets(true);
+            if (resetMsg) {
+              autoResetTextEl.textContent = resetMsg;
+              autoResetBannerEl.classList.remove('hidden');
+            }
+            render(null);
+          } catch (err) {
+            cloudSyncState = 'error';
+            updateSyncBadge();
+          }
+        },
+        () => {
+          cloudSyncState = 'error';
+          updateSyncBadge();
+        }
+      );
+    }
+
+    function stopCloudListener() {
+      if (cloudUnsubscribe) {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+    }
+
     // =========================================================
-    // 3. DOM ELEMENTS
+    // 4. DOM ELEMENTS
     // =========================================================
     const saveStatusBadgeEl = document.getElementById('save-status-badge');
+    const authSignedOutViewEl = document.getElementById('auth-signed-out-view');
+    const authSignedInViewEl = document.getElementById('auth-signed-in-view');
+    const cloudLoginForm = document.getElementById('cloud-login-form');
+    const loginEmailInput = document.getElementById('login-email-input');
+    const loginPasswordInput = document.getElementById('login-password-input');
+    const cloudLoginBtn = document.getElementById('cloud-login-btn');
+    const authFeedbackEl = document.getElementById('auth-feedback');
+    const signedInEmailEl = document.getElementById('signed-in-email');
+    const cloudLogoutBtn = document.getElementById('cloud-logout-btn');
+
     const toggleBackupBtn = document.getElementById('toggle-backup-btn');
     const backupPanelEl = document.getElementById('backup-panel');
     const closeBackupBtn = document.getElementById('close-backup-btn');
@@ -994,6 +1191,29 @@
       return '$' + amount.toFixed(2);
     }
 
+    function updateSyncBadge() {
+      if (cloudSyncState === 'synced') {
+        saveStatusBadgeEl.textContent = 'Cloud Synced';
+        saveStatusBadgeEl.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full whitespace-nowrap';
+      } else if (cloudSyncState === 'connecting') {
+        saveStatusBadgeEl.textContent = 'Syncing...';
+        saveStatusBadgeEl.className = 'text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-full whitespace-nowrap';
+      } else if (cloudSyncState === 'error') {
+        saveStatusBadgeEl.textContent = 'Sync issue (local saved)';
+        saveStatusBadgeEl.className = 'text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full whitespace-nowrap';
+      } else {
+        saveStatusBadgeEl.textContent = storageAvailable ? 'Local only (sign in)' : 'Session-only mode';
+        saveStatusBadgeEl.className = 'text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full whitespace-nowrap';
+      }
+    }
+
+    function showAuthFeedback(message, isError = false) {
+      authFeedbackEl.textContent = message;
+      authFeedbackEl.className =
+        'text-xs font-medium ' + (isError ? 'text-rose-600' : 'text-emerald-700');
+      authFeedbackEl.classList.remove('hidden');
+    }
+
     function getBucketBalance(account, bucketKey) {
       if (bucketKey === 'spend') return account.buckets.spend;
       if (bucketKey === 'save') return roundCents(account.buckets.saveBase + account.buckets.saveMatch);
@@ -1085,12 +1305,12 @@
     }
 
     // =========================================================
-    // 4. RENDER (Draw the UI for the active account)
+    // 5. RENDER (Draw the UI for the active account)
     // =========================================================
     function render(animateTarget = null) {
       const account = getActiveAccount();
 
-      saveStatusBadgeEl.textContent = storageAvailable ? 'Saved in browser' : 'Session-only mode';
+      updateSyncBadge();
 
       // --- Accounts Bar ---
       activeAccountLabelEl.textContent = 'Viewing: ' + account.name;
@@ -1430,8 +1650,72 @@
     }
 
     // =========================================================
-    // 5. ACTIONS
+    // 6. ACTIONS
     // =========================================================
+
+    // --- Cloud Login / Logout ---
+    cloudLoginForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!firebaseAuth) {
+        showAuthFeedback('Cloud sync is offline right now. Your changes are still saved locally.', true);
+        return;
+      }
+      const email = loginEmailInput.value.trim();
+      const password = loginPasswordInput.value;
+
+      if (!email || !password) {
+        showAuthFeedback('Enter both your family email and password.', true);
+        return;
+      }
+
+      cloudLoginBtn.disabled = true;
+      cloudLoginBtn.textContent = 'Signing in...';
+      authFeedbackEl.classList.add('hidden');
+
+      firebaseAuth
+        .signInWithEmailAndPassword(email, password)
+        .then(() => {
+          loginPasswordInput.value = '';
+          cloudLoginBtn.disabled = false;
+          cloudLoginBtn.textContent = 'Sign In to Sync';
+        })
+        .catch((err) => {
+          cloudLoginBtn.disabled = false;
+          cloudLoginBtn.textContent = 'Sign In to Sync';
+          const code = err && err.code ? err.code : '';
+          if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+            showAuthFeedback('Email or password did not match. Double-check the login you added in Firebase Authentication.', true);
+          } else if (code === 'auth/invalid-email') {
+            showAuthFeedback('Please enter a valid email address.', true);
+          } else {
+            showAuthFeedback('Could not sign in right now. Check your internet connection and try again.', true);
+          }
+        });
+    });
+
+    cloudLogoutBtn.addEventListener('click', () => {
+      if (!firebaseAuth) return;
+      stopCloudListener();
+      firebaseAuth.signOut();
+    });
+
+    if (firebaseAuth) {
+      firebaseAuth.onAuthStateChanged((user) => {
+        currentUser = user;
+        if (user) {
+          authSignedOutViewEl.classList.add('hidden');
+          authSignedInViewEl.classList.remove('hidden');
+          signedInEmailEl.textContent = '(' + (user.email || 'Signed in') + ')';
+          startCloudListener();
+        } else {
+          stopCloudListener();
+          cloudSyncState = 'local';
+          authSignedInViewEl.classList.add('hidden');
+          authSignedOutViewEl.classList.remove('hidden');
+          updateSyncBadge();
+        }
+      });
+    }
 
     // --- Export / Import Backup actions ---
     toggleBackupBtn.addEventListener('click', () => {
@@ -1456,7 +1740,7 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showBackupFeedback('Backup downloaded! Keep this .json file to restore on any device.');
+        showBackupFeedback('Backup downloaded! Keep this .json file as a safe backup.');
       } catch (err) {
         showBackupFeedback('Could not download file in this view. Try "Copy Backup Text" instead.', true);
       }
@@ -1466,7 +1750,7 @@
       const json = JSON.stringify(state);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(json).then(
-          () => showBackupFeedback('Backup text copied to clipboard! Paste it on another device to restore.'),
+          () => showBackupFeedback('Backup text copied to clipboard!'),
           () => fallbackCopy(json)
         );
       } else {
@@ -1500,10 +1784,11 @@
           return false;
         }
         state = normalized;
-        saveState();
+        saveState(true);
         render(null);
         showBackupFeedback(
-          'Restored ' + state.accounts.length + ' account' + (state.accounts.length === 1 ? '' : 's') + ' successfully!'
+          'Restored ' + state.accounts.length + ' account' + (state.accounts.length === 1 ? '' : 's') +
+          (currentUser ? ' and synced to cloud!' : ' successfully!')
         );
         return true;
       } catch (err) {
@@ -1560,7 +1845,7 @@
       withdrawFeedbackEl.classList.add('hidden');
       jobNoticeEl.classList.add('hidden');
       closeAccountPanels();
-      saveState();
+      saveLocalOnly(); // Switching which person you are viewing stays local to your device
       render(null);
     }
 
@@ -1594,7 +1879,7 @@
 
       newAccountNameInput.value = '';
       closeAccountPanels();
-      saveState();
+      saveState(true);
       render(null);
     });
 
@@ -1624,7 +1909,7 @@
       }
       getActiveAccount().name = newName;
       closeAccountPanels();
-      saveState();
+      saveState(true);
       render(null);
     });
 
@@ -1646,7 +1931,7 @@
       state.accounts = state.accounts.filter((a) => a.id !== state.activeAccountId);
       state.activeAccountId = state.accounts[0].id;
       closeAccountPanels();
-      saveState();
+      saveState(true);
       render(null);
     });
 
@@ -1680,14 +1965,14 @@
         job.done = true;
         account.paycheckBalance = roundCents(account.paycheckBalance + job.price);
         addHistoryEntry(account, 'earn', 'Completed "' + job.name + '"', '+' + formatMoney(job.price));
-        saveState();
+        saveState(true);
         render('paycheck');
       } else {
         if (account.paycheckBalance >= job.price) {
           job.done = false;
           account.paycheckBalance = roundCents(account.paycheckBalance - job.price);
           addHistoryEntry(account, 'withdraw', 'Unchecked "' + job.name + '"', '-' + formatMoney(job.price));
-          saveState();
+          saveState(true);
           render('paycheck');
         } else {
           showJobNotice(
@@ -1702,7 +1987,7 @@
     function deleteJob(id) {
       const account = getActiveAccount();
       account.jobs = account.jobs.filter((j) => j.id !== id);
-      saveState();
+      saveState(true);
       render(null);
     }
 
@@ -1808,7 +2093,7 @@
       }
 
       transferAmountInput.value = '';
-      saveState();
+      saveState(true);
       render(selectedBucket);
     });
 
@@ -1857,14 +2142,14 @@
 
       withdrawAmountInput.value = '';
       withdrawNoteInput.value = '';
-      saveState();
+      saveState(true);
       render(withdrawBucket);
     });
 
     clearHistoryBtn.addEventListener('click', () => {
       const account = getActiveAccount();
       account.history = [];
-      saveState();
+      saveState(true);
       render(null);
     });
 
@@ -1900,7 +2185,7 @@
       choreNameInput.value = '';
       chorePriceInput.value = '';
       choreNameInput.focus();
-      saveState();
+      saveState(true);
       render(null);
     });
 
@@ -1913,7 +2198,7 @@
           resetCount += 1;
         }
       }
-      saveState();
+      saveState(true);
       showJobNotice(
         resetCount > 0
           ? 'Reset ' + resetCount + ' daily job' + (resetCount === 1 ? '' : 's') + ' for ' + account.name + '. Weekly jobs and bucket balances stayed intact.'
@@ -1931,7 +2216,7 @@
           resetCount += 1;
         }
       }
-      saveState();
+      saveState(true);
       showJobNotice(
         resetCount > 0
           ? 'Reset ' + resetCount + ' weekly job' + (resetCount === 1 ? '' : 's') + ' for ' + account.name + '. Daily jobs and bucket balances stayed intact.'
@@ -1954,7 +2239,7 @@
       transferFeedbackEl.classList.add('hidden');
       withdrawFeedbackEl.classList.add('hidden');
       jobNoticeEl.classList.add('hidden');
-      saveState();
+      saveState(true);
       render('paycheck');
     });
 
@@ -1964,14 +2249,14 @@
       const todo = account.todos.find((t) => t.id === id);
       if (!todo) return;
       todo.done = !todo.done;
-      saveState();
+      saveState(true);
       render(null);
     }
 
     function deleteTodo(id) {
       const account = getActiveAccount();
       account.todos = account.todos.filter((t) => t.id !== id);
-      saveState();
+      saveState(true);
       render(null);
     }
 
@@ -2005,26 +2290,26 @@
 
       todoNameInput.value = '';
       todoNameInput.focus();
-      saveState();
+      saveState(true);
       render(null);
     });
 
     clearCompletedTodosBtn.addEventListener('click', () => {
       const account = getActiveAccount();
       account.todos = account.todos.filter((t) => !t.done);
-      saveState();
+      saveState(true);
       render(null);
     });
 
     // =========================================================
-    // 6. STARTUP
+    // 7. STARTUP
     // =========================================================
-    const resetMsg = applyScheduledResets();
+    const resetMsg = applyScheduledResets(false);
     if (resetMsg) {
       autoResetTextEl.textContent = resetMsg;
       autoResetBannerEl.classList.remove('hidden');
     }
-    saveState();
+    saveLocalOnly();
     render(null);
   </script>
 </body>
