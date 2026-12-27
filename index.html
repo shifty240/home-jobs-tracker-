@@ -341,6 +341,7 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <div class="block-account-tabs inline-flex flex-wrap items-center bg-white/15 rounded-lg p-0.5 gap-0.5" data-theme="dark" role="tablist" aria-label="Switch account"></div>
             <button
               id="reset-btn"
               type="button"
@@ -361,6 +362,10 @@
 
       <!-- THE 3 MONEY BUCKETS -->
       <section aria-label="Money Buckets" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-slate-700">Money Buckets</h2>
+          <div class="block-account-tabs inline-flex flex-wrap items-center bg-slate-100 rounded-lg p-0.5 gap-0.5" data-theme="light" role="tablist" aria-label="Switch account"></div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <!-- Bucket 1: Spend -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-200/80">
@@ -398,6 +403,10 @@
 
         <!-- Move Money / Withdraw / Save Lock & Reallocate Panel -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Manage Bucket Money</span>
+            <div class="block-account-tabs inline-flex flex-wrap items-center bg-slate-100 rounded-lg p-0.5 gap-0.5" data-theme="light" role="tablist" aria-label="Switch account"></div>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex flex-wrap bg-slate-100 rounded-xl p-1 gap-0.5" role="tablist" aria-label="Money action mode">
               <button
@@ -644,7 +653,10 @@
 
       <!-- ADD A NEW JOB FORM -->
       <section aria-label="Add a new job" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-        <h2 class="text-sm font-semibold text-slate-700 mb-3">Add a Job</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold text-slate-700">Add a Job</h2>
+          <div class="block-account-tabs inline-flex flex-wrap items-center bg-slate-100 rounded-lg p-0.5 gap-0.5" data-theme="light" role="tablist" aria-label="Switch account"></div>
+        </div>
         <form id="add-chore-form" class="flex flex-col sm:flex-row gap-2.5" novalidate>
           <input
             id="chore-name-input"
@@ -696,9 +708,12 @@
               <button type="button" data-filter="weekly" class="filter-btn text-xs font-medium px-2.5 py-1 rounded-md transition cursor-pointer">Weekly</button>
             </div>
           </div>
-          <span id="possible-total" class="text-xs text-slate-500 tabular-nums">
-            Total available: $9.00
-          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="possible-total" class="text-xs text-slate-500 tabular-nums">
+              Total available: $9.00
+            </span>
+            <div class="block-account-tabs inline-flex flex-wrap items-center bg-slate-100 rounded-lg p-0.5 gap-0.5" data-theme="light" role="tablist" aria-label="Switch account"></div>
+          </div>
         </div>
         <p id="job-notice" class="text-xs rounded-lg px-3 py-2 mb-3 hidden" role="status"></p>
         <ul id="chore-list" class="space-y-2.5"></ul>
@@ -709,15 +724,18 @@
 
       <!-- RECENT ACTIVITY / HISTORY LOG -->
       <section aria-label="Recent Activity" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-        <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="text-sm font-semibold text-slate-700">Recent Activity</h2>
-          <button
-            id="clear-history-btn"
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="block-account-tabs inline-flex flex-wrap items-center bg-slate-100 rounded-lg p-0.5 gap-0.5" data-theme="light" role="tablist" aria-label="Switch account"></div>
+            <button
+              id="clear-history-btn"
             type="button"
             class="text-xs font-medium text-slate-400 hover:text-rose-600 transition cursor-pointer"
           >
-            Clear History
-          </button>
+              Clear History
+            </button>
+          </div>
         </div>
         <ul id="history-list" class="divide-y divide-slate-100"></ul>
         <p id="history-empty-state" class="text-sm text-slate-400 text-center py-4">
@@ -745,19 +763,25 @@
               0 of 3 tasks done
             </p>
           </div>
-          <button
-            id="clear-completed-todos-btn"
-            type="button"
-            class="text-xs font-medium bg-white/15 hover:bg-white/25 active:bg-white/30 text-white px-3.5 py-2 rounded-lg transition cursor-pointer"
-          >
-            Clear Completed
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="block-account-tabs inline-flex flex-wrap items-center bg-white/15 rounded-lg p-0.5 gap-0.5" data-theme="dark" role="tablist" aria-label="Switch account"></div>
+            <button
+              id="clear-completed-todos-btn"
+              type="button"
+              class="text-xs font-medium bg-white/15 hover:bg-white/25 active:bg-white/30 text-white px-3.5 py-2 rounded-lg transition cursor-pointer"
+            >
+              Clear Completed
+            </button>
+          </div>
         </div>
       </section>
 
       <!-- ADD A TO-DO FORM -->
       <section aria-label="Add a new home to-do" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-        <h2 class="text-sm font-semibold text-slate-700 mb-3">Add a To-Do</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold text-slate-700">Add a To-Do</h2>
+          <div class="block-account-tabs inline-flex flex-wrap items-center bg-slate-100 rounded-lg p-0.5 gap-0.5" data-theme="light" role="tablist" aria-label="Switch account"></div>
+        </div>
         <form id="add-todo-form" class="flex flex-col sm:flex-row gap-2.5" novalidate>
           <input
             id="todo-name-input"
@@ -799,7 +823,10 @@
               <button type="button" data-todo-filter="done" class="todo-filter-btn text-xs font-medium px-2.5 py-1 rounded-md transition cursor-pointer">Done</button>
             </div>
           </div>
-          <span class="text-xs text-slate-400">One-time tasks (never auto-reset)</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-400">One-time tasks (never auto-reset)</span>
+            <div class="block-account-tabs inline-flex flex-wrap items-center bg-slate-100 rounded-lg p-0.5 gap-0.5" data-theme="light" role="tablist" aria-label="Switch account"></div>
+          </div>
         </div>
         <ul id="todo-list" class="space-y-2.5"></ul>
         <p id="todo-empty-state" class="text-sm text-slate-400 text-center py-6 hidden">
@@ -1624,6 +1651,31 @@
         btn.addEventListener('click', () => switchAccount(acc.id));
         accountPillsEl.appendChild(btn);
       }
+
+      // Keep every per-block account tab bar synced
+      document.querySelectorAll('.block-account-tabs').forEach((bar) => {
+        const isDark = bar.dataset.theme === 'dark';
+        bar.innerHTML = '';
+        for (const acc of state.accounts) {
+          const isCurrent = acc.id === account.id;
+          const tabBtn = document.createElement('button');
+          tabBtn.type = 'button';
+          tabBtn.setAttribute('role', 'tab');
+          tabBtn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+          tabBtn.textContent = acc.name;
+          if (isDark) {
+            tabBtn.className =
+              'text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap ' +
+              (isCurrent ? 'bg-white text-slate-900 shadow-sm' : 'text-white/85 hover:text-white');
+          } else {
+            tabBtn.className =
+              'text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap ' +
+              (isCurrent ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900');
+          }
+          tabBtn.addEventListener('click', () => switchAccount(acc.id));
+          bar.appendChild(tabBtn);
+        }
+      });
 
       // --- Main View Tabs ---
       jobsViewEl.classList.toggle('hidden', activeView !== 'jobs');
