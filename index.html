@@ -355,13 +355,6 @@
             >
               Reset Week
             </button>
-            <button
-              id="reset-balances-btn"
-              type="button"
-              class="text-xs font-medium bg-white/10 hover:bg-white/20 active:bg-white/25 text-emerald-100 px-3 py-1.5 rounded-lg transition cursor-pointer"
-            >
-              Reset All
-            </button>
           </div>
         </div>
       </section>
@@ -1406,7 +1399,6 @@
     const formErrorEl = document.getElementById('form-error');
     const resetBtn = document.getElementById('reset-btn');
     const resetWeekBtn = document.getElementById('reset-week-btn');
-    const resetBalancesBtn = document.getElementById('reset-balances-btn');
     const filterBtns = document.querySelectorAll('.filter-btn');
 
     // Bucket & Money mode elements
@@ -2709,27 +2701,6 @@
           : 'All weekly jobs for ' + account.name + ' are already unchecked.'
       );
       render(null);
-    });
-
-    resetBalancesBtn.addEventListener('click', () => {
-      const account = getActiveAccount();
-      for (const job of account.jobs) {
-        job.done = false;
-      }
-      account.paycheckBalance = 0;
-      account.buckets = { spend: 0, saveBase: 0, saveMatch: 0, saveYearBonus: 0, giving: 0 };
-      account.saveDeposits = [];
-      account.history = [];
-      transferAmountInput.value = '';
-      withdrawAmountInput.value = '';
-      withdrawNoteInput.value = '';
-      reallocateAmountInput.value = '';
-      transferFeedbackEl.classList.add('hidden');
-      withdrawFeedbackEl.classList.add('hidden');
-      reallocateFeedbackEl.classList.add('hidden');
-      jobNoticeEl.classList.add('hidden');
-      saveState(true);
-      render('paycheck');
     });
 
     // --- Home To-Do List actions ---
